@@ -1,0 +1,146 @@
+<!doctype html><html lang=ja><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>犬神楽｜第一回特別企画</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#020407;color:#ffebbf;font:14px sans-serif}main{height:100dvh;display:grid;place-items:center;position:relative;background:black}canvas{width:min(100vw,177.777dvh);aspect-ratio:16/9;display:block}footer{position:absolute;bottom:0;width:100%;padding:5px max(8px,env(safe-area-inset-right)) max(5px,env(safe-area-inset-bottom));display:flex;align-items:center;gap:4px;background:#04070bf2;transition:opacity .3s}button,select{background:#16191e;border:1px solid #857456;color:inherit;border-radius:5px;padding:8px 6px;font:inherit}button{cursor:pointer;min-height:36px}input{accent-color:#efbc65;min-width:0;margin:0}#seek{flex:1}#vol{width:10%}#go{position:absolute;top:calc(50% + min(16vw,28dvh));background:#140d09e6;padding:10px 26px;font:bold clamp(14px,2vw,24px) serif;letter-spacing:.15em}small{white-space:nowrap} .hide{opacity:0;pointer-events:none}@media(max-width:620px){footer{flex-wrap:wrap;justify-content:center;font-size:12px}#seek{flex-basis:72%}#vol{width:16%}#go{top:calc(50% + 15vw)}}
+</style>
+<main id=stage><canvas id=cv width=1280 height=720></canvas><button id=go>▶　放送開始</button>
+<footer id=bar><input id=seek type=range min=0 step=.1 value=0 aria-label=再生位置><small id=clock></small><button id=play>再生</button><button id=reset>冒頭</button><select id=chap aria-label=章選択></select><button id=voice>語り</button><button id=mute>消音</button><input id=vol type=range min=0 max=1 step=.01 value=.55 aria-label=音量><button id=full>全画面</button></footer></main>
+<script>
+const data=`0|序幕|地球|7|人類が、長い歴史の中で育んできた、四つの儀礼。
+0|序幕|四儀|7|冠、婚、葬、祭。人はふつう、一生をかけて、その時を迎える。
+0|総監督の問い|四儀|7|主役が同じで、式典もたった一度。四つとも、成立するだろうか。
+0|司会　犬氏|犬|4|
+0|第一回特別企画|題|7|犬神楽。世界冠婚葬祭、同時制覇、アールティーエー。
+0|競技規定|規|7|冠は成人、戴冠、あるいは叙位。王冠をかぶるだけでは、足りない。
+0|競技規定|規|7|婚は新たな婚姻。葬は本人の葬送。再会や死亡だけでは、認めない。
+0|競技規定|規|7|祭は、本人を神や祖霊として祀ること。後継者の指定だけでは、届かない。
+1|神々の世界への挑戦|地図|5|まず、人生の順序を超えて、神々の世界へ。
+1|イザナギとイザナミ|日本|6|黄泉の国まで妻を追った、イザナギ。だが、二人はすでに夫婦だった。|？×？？|婚姻済み
+1|オシリスとイシス|エジプト|7|死と復活、王権に祭祀。オシリスにも、同じ壁が立ちはだかる。|？×？？|婚姻済み
+1|ハデスとペルセポネ|ギリシャ|8|冥界の王との婚姻。だが、ペルセポネは、冥界に移り住んでも、死んではいない。|？◇×？|移住と死亡は別
+1|ネルガルとエレシュキガル|メソポタミア|8|冥界で結婚し、統治者となる。では、ネルガル本人の葬儀は、どこにあるのか。|◇◇？？|葬儀を確認できず
+1|神々の盲点|メソポタミア|5|皮肉にも、神々の不死性が、最大の障害となった。
+2|世界の悲恋と宗教祭礼|地図|5|続いて、悲恋の伝説と、各地の祭礼をたどる。
+2|梁山伯と祝英台|中国|7|死後の結びつきと信仰に、期待がかかる。ところが、調査は思わぬ方向へ。
+2|梁山伯 ≠ 梁山泊|中国|7|水滸伝の、梁山泊と混同。人名に戻っても、冠が足りない。|×◇？◇|冠が不足
+2|アラヴァンとモーヒニー|インド|7|インド、クーヴァガム祭。婚礼、死、服喪、そして祭祀が再現されるという。
+2|クーヴァガム祭|インド|6|正式な叙位と、本人の葬送。さらに、同時性も確認できない。|？◇？◇|同時性も未確認
+2|トシュカトル祭|アステカ|7|グーグル先生が報告したのは、神の化身への聖別と、婚姻、死、祭祀。
+2|トシュカトル祭|アステカ|6|しかし、婚礼と死の時期が違う。ここで、判定基準が揺らぎ始める。|◇◇？◇|時期が不一致
+2|王冠の装飾 ＝ 戴冠式？|検品|6|王冠の装飾を、戴冠と数えてよいのか。冠専門のチャットジーピーティーが動く。
+2|差し戻し|検品|4|かぶっただけでは、認められない。
+3|Anthropic からの刺客|地図|6|そのとき、事態は大きく動いた。アンソロピックから、新たな刺客が。
+3|三歳児 Claudeくん、投入。|投入|5|三歳児、クロードくん。目をつけたのは、中国の歴史だった。
+3|曹沖　曹操の息子|魏|7|十三歳で亡くなった、そうちゅう。クロードくんは、三国志から、こう報告した。
+3|騎都尉の印綬|魏|6|まず、きといの印綬を追贈。これで、冠。|○？？？|追贈
+3|甄氏の亡き娘と冥婚|魏|7|しん氏の亡き娘との冥婚。そして、夫婦として合葬。三つがそろった。|○○○？|三部門が暫定成立
+3|祭祀継承者の指定|魏|7|残る祭。後を継ぐ者は指定された。だが、祭祀そのものが行われたのか。|○○○？|指定と実施は別
+3|西暦二二一年　再浮上|魏|8|さらに、二百二十一年にも改葬、追贈、祭祀の報告。婚姻を含む、一度の式典とは確認できない。|◇？◇◇|同時性は未確認
+4|Google先生、唐王朝へ|地図|5|グーグル先生が、歴代王朝を追う。舞台は、唐へ。
+4|懿徳太子　李重潤|唐|7|いとくたいし、りじゅうじゅん。七百六年の改葬事業をめぐり、報告が届く。
+4|皇太子の位を追贈|唐|6|皇太子の位を追贈。そして、はい氏の亡き娘との冥婚。|◇◇？？|追贈と冥婚
+4|乾陵への陪葬・合葬|唐|6|けんりょうへの陪葬、そして合葬。さらに、霊廟の建立と祭祀。|◇◇◇◇|四部門に報告あり
+4|一つの事業、一度の式典？|唐|8|クロードくんも有力と認めた。だが、同じ事業の中で、四つは本当に、一度に行われたのか。|◇◇◇◇|決め手を欠く
+5|参列者の苦悩|水引|5|ここで、総監督の視点は、参列者の側に移る。
+5|笑顔か、悲しげな顔か。|水引|5|どんな顔で、式場に入ればよいのか。
+5|祝辞か、弔辞か。|水引|5|読むのは祝辞か、弔辞か。礼服か、喪服か。
+5|紅白か、黒白か。|水引|5|水引の色は。そして、ご祝儀なのか、香典なのか。
+5|御玉串料|水引|6|グーグル先生とクロードくん。二人の答えが一致した。おたまぐしりょう。
+5|曹操に御玉串料を渡すわけにはいかない。|水引|7|だが、ここは中国である。そうそうに、おたまぐしりょうを渡すわけにはいかない。
+5|賻儀　奠儀　礼金|水引|7|グーグル先生が追加提案。暫定候補は、礼金。四つを兼ねる正式な名称は、未確認だ。
+6|曹沖　　懿徳太子|決|7|最終審査。残ったのは、そうちゅうと、いとくたいし。いずれも、最後の証拠がない。
+6|総監督　飼い主|止|4|そろそろ諦める？
+6|完全制覇ならず|決|5|
+6|最終結果|結果|10|参加三社。完全制覇の確認は、ゼロ件。なお、司会者は、熟睡している。
+7|終幕|地球|8|世界各地の神々と歴代王朝を巻き込み、現代の三大エーアイが、知識を持ち寄った。
+7|終幕|犬|7|その偉大なる挑戦は、総監督の一言によって幕を閉じた。
+7|司会　犬氏|犬|7|そして、傍らにいた柴犬は、最後まで、何も知らなかった。
+7|司会　犬氏|犬|5|
+7|制作|幕|16|
+7|完|完|7|`
+let D=0;const cuts=data.split('\n').map(l=>{let [n,h,k,d,s,m,r]=l.split('|'),a={n:+n,h,k,d:+d,s,m,r,t:D};D+=+d;return a}),names=['序幕','第一章','第二章','第三章','第四章','第五章','最終章','終幕'];names.forEach((n,i)=>chap.add(new Option(n,cuts.find(a=>a.n==i).t)));seek.max=D
+const c=cv.getContext('2d'),G='#f8d895',W='#fff4dc',B='#080e18',pi=Math.PI,S=Math.sin,C=Math.cos,cl=x=>Math.min(1,Math.max(0,x)),ease=x=>cl(x)**2*(3-2*cl(x)),T=(x,y)=>c.translate(x,y),scale=x=>c.scale(x,x)
+function rect(x,y,w,h,f){c.fillStyle=f;c.fillRect(x,y,w,h)}
+function grad(y,z,...v){let f=c.createLinearGradient(0,y,0,z);v.forEach((a,i)=>f.addColorStop(i/(v.length-1),a));return f}
+function dot(x,y,r,f){c.fillStyle=f;c.beginPath();c.arc(x,y,r,0,pi*2);c.fill()}
+function glow(x,y,r,f){let g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,f);g.addColorStop(1,'transparent');dot(x,y,r,g)}
+function path(p,f,w){let q=new Path2D(p);if(w){c.strokeStyle=f;c.lineWidth=w;c.stroke(q)}else{c.fillStyle=f;c.fill(q)}}
+function txt(s,x,y,z,f=W,max=1170,align='center',sans=false){c.save();c.font='bold '+z+'px '+(sans?'"Noto Sans CJK JP",sans-serif':'"Noto Serif CJK JP",serif');c.textAlign=align;c.textBaseline='middle';c.fillStyle=f;c.shadowColor='#000';c.shadowBlur=7;c.fillText(s,x,y,max);c.restore()}
+const land='M-168 -68L-145 -71 -129 -65 -107 -73 -82 -70 -58 -52 -77 -35 -83 -25 -88 -30 -99 -24 -87 -15 -78 -9 -92 -15 -110 -23 -124 -40 -132 -55 -155 -59Z M-81 -9L-62 -12 -35 6 -49 28 -68 56 -75 44 -71 20 -82 5Z M-72 -80L-21 -82 -44 -59 -55 -63Z M-17 -15L-6 -36 11 -37 33 -31 44 -12 52 -11 42 2 35 24 19 35 10 16 9 4 -10 -5Z M-10 -36L-9 -44 4 -49 8 -57 22 -71 36 -65 61 -70 104 -77 147 -71 178 -65 164 -53 143 -57 139 -45 122 -34 111 -21 105 -9 98 -18 89 -22 78 -7 68 -23 55 -26 56 -16 43 -13 34 -31 30 -41 20 -38 13 -45Z M112 22L132 12 139 17 146 11 154 27 146 39 128 32 114 35Z M130 -31L139 -39 145 -44 141 -35Z M95 -4L114 6 135 10 146 6 121 3Z M-8 -50L-5 -59 1 -52Z'
+let places={日本:[138,36,'#dc7151'],エジプト:[31,29,'#dfa348'],ギリシャ:[23,38,'#659fbe'],メソポタミア:[44,33,'#ad6478'],中国:[120,30,'#599d91'],インド:[79,12,'#e16643'],アステカ:[-99,19,'#b48e42'],魏:[114,36,'#818baa'],唐:[108,34,'#da6042']},last=[0,0];cuts.forEach(a=>{a.from=last;if(places[a.k])last=places[a.k];a.to=last})
+function map(a,u){let [x,y]=a.from,[X,Y]=a.to,v=ease(u/1.5);c.save();T(640,335);scale(3.34);for(let i=-180;i<=180;i+=15)rect(i,-90,.24,180,'#57789466');for(let i=-90;i<=90;i+=15)rect(-180,i,360,.24,'#57789466');path(land,'#264656');path(land,G,.35);let p='M'+x+' '+(-y);for(let i=0;i<=60;i++){let j=i*v/60;p+='L'+(x+(X-x)*j)+' '+(-y+(y-Y)*j-25*S(pi*j))}path(p,G,1);let A=x+(X-x)*v,H=-y+(y-Y)*v-25*S(pi*v);glow(A,H,16,'#ffa43a');dot(A,H,2,W);c.restore();txt(a.k,640,505,64,G)}
+function dog(t,z){c.save();T(658,410);scale(z);let fur=grad(-200,100,'#ffcd79','#d16b2d','#79301c'),cream='#ffe2b4'
+for(let i=6;i>=0;i--){c.beginPath();c.ellipse(0,75,470+i*12,112+i*11,0,0,7);c.fillStyle=i%2?'#432228':'#52262a';c.fill()}
+c.save();T(0,80);c.scale(1,1+.025*S(t*2));T(0,-80)
+path('M-300 35Q-240 -188 65 -194C355 -212 452 35 295 99Q-20 123 -300 35',fur)
+path('M93 22C215 110 368 -45 238 -76Q303 -21 207 -15C147 -20 180 -117 273 -129C451 -138 441 125 224 125Q123 125 93 22',cream)
+path('M125 18C319 91 356 -85 242 -87Q340 -27 216 -24C137 -44 211 -148 315 -117C449 -73 384 112 193 100Z',fur);c.restore()
+path('M-177 89Q-96 30 43 61Q140 117 30 133L-178 133Z',cream)
+T(-178,0+2*S(t*2))
+path('M-151 -63Q-176 -149 -146 -225Q-110 -216 -51 -156L52 -151Q129 -230 153 -212Q179 -125 141 -52Q194 74 38 106Q-92 135 -167 46Q-183 12 -151 -63',fur)
+path('M-135 -94Q-148 -143 -139 -198L-82 -147Z M81 -144L141 -192 129 -86Z','#773628')
+path('M-162 -15Q-134 30 -82 28Q-34 -18 15 28Q89 40 151 -14Q161 99 5 111Q-167 114 -162 -15',cream)
+c.lineCap='round';path('M-130 -14Q-110 9 -82 -6M4 -9Q36 11 65 -13M-43 62Q-49 82 -75 72M-43 62Q-26 83 -4 71','#321c1c',7)
+path('M-66 40C-68 27 -14 25 -16 40Q-39 82 -66 40','#21181c');path('M-59 37L-43 36','#ffffff80',4)
+path('M-121 -53L-105 -58M24 -54L43 -51',cream,14);c.restore()}
+function vista(k,t,u,f){rect(0,0,1280,720,grad(0,620,B,f,'#ffdb94'));glow(855,269,368,'#ffd691');dot(855,269,102,'#fff0be')
+for(let j=0;j<4;j++){c.save();c.globalAlpha=.19+j*.12;for(let i=-10;i<140;i++){let x=i*10-(t*(j+1)*2)%90,y=369+j*45+32*S(i*.08+j)+13*C(i*.19+j);rect(x,y,11,400,B)}c.restore()}
+c.save();T(855-65*S(u*.14),495);scale(1+.045*u);let ink='#131828'
+if(k=='日本'){path('M-225 -292Q0 -254 225 -292L204 -264Q0 -233 -204 -264ZM-156 0L-141 -267H-114L-122 0M156 0L141 -267H114L122 0M-186 -217H186V-198H-186Z',ink)}
+else if(k=='エジプト'){for(let i of [-188,116]){c.save();T(i,0);scale(i<0?.63:1);path('M-269 0L0 -288 249 0',ink);path('M-269 0L0 -288 -50 0','#87472b');c.restore()}}
+else if(k=='ギリシャ'){for(let i=-175;i<=175;i+=50){rect(i-11,-170,22,170,ink);rect(i-17,-176,34,14,ink);rect(i-15,-10,30,10,ink)}path('M-220 -177V-197L0 -276 220 -197V-177Z',ink);path('M-174 -198L0 -259 174 -198',G,2)}
+else if(['魏','唐','中国'].includes(k)){for(let i=0;i<(k=='唐'?5:3);i++){c.save();T(0,-i*57);scale(1-i*.13);rect(-136,-51,272,59,ink);for(let x=-110;x<=110;x+=22)rect(x,-33,6,22,'#db9252');path('M-221 -73Q-180 -34 -35 -92L0 -129 35 -92Q180 -34 221 -73L190 -44H-190Z',ink);c.restore()}
+if(k=='中国')for(let j=0;j<2;j++){c.save();T(-210+60*j+46*S(t*1.6+j),-229+36*C(t*1.9+j));c.scale(.6+.38*C(t*12),1);path('M0 0C-49 -55 -48 0 -19 0Q-33 33 0 2Q33 33 19 0C48 0 49 -55 0 0',G);c.restore()}}
+else{let n=k=='インド'?13:k=='アステカ'?9:5;for(let j=0;j<n;j++){let w=(n-j)*176/n+44,y=-j*240/n;rect(-w,y-240/n,w*2,245/n,ink);rect(-w,y-240/n,w*2,2,f);if(k=='インド')for(let i=-w;i<=w;i+=19)dot(i,y-240/n,6,ink)}
+rect(-47,-292,94,55,ink);rect(-56,-295,112,9,ink);if(k!='インド')path('M-49 0L-25 -236H25L49 0','#724334')}
+rect(-1500,0,2700,350,ink);c.restore()
+for(let i=0;i<3;i++){let x=140+126*i-14*u*(i+1),y=590+i*13;c.save();T(x,y);scale(.77+.18*i);path('M-45 0L-21 -162Q-17 -185 0 -190Q31 -174 26 -113L57 0Z',B);dot(0,-207,21,B);path('M-38 -228L0 -241 38 -228 0 -222Z',B);c.restore()}}
+function title(t){glow(640,290,398,'#8f401e');c.save();T(640,286);c.rotate(t*.07);for(let j=0;j<72;j++){c.rotate(pi/36);rect(-1,185,2,j%6?11:31,G)}c.restore();txt('第 一 回　特 別 企 画',640,107,28,G);txt('犬 神 楽',640,261,146,grad(172,366,W,G,'#aa602c'));rect(290,376,700,2,G);txt('世界冠婚葬祭同時制覇 RTA',640,426,48);txt('～三大AI、冥界を巡り、歴代王朝を駆ける～',640,509,28,G)}
+const credits=['企画・総監督・審査委員長　　飼い主','冠専門・検品　　ChatGPT','世界調査　　Google先生','歴史調査　　Claudeくん','映像制作・演出　　Astra','司会・主題曲・劇伴・神楽演奏　　犬氏','制作費　　電力・冷却水・飼い主の睡眠時間']
+function frame(t,poster=false){let a=cuts.findLast(x=>x.t<=t),{n,h,k,s,m,r,d}=a,u=t-a.t,v=u/d,loc=places[k],tour=loc&&a.from!=loc&&u<1.9
+rect(0,0,1280,720,grad(0,720,'#02040a','#192738','#080810'));c.save()
+if(poster||k=='題')title(t)
+else if(tour)map(a,u)
+else if(loc){vista(k,t,u,loc[2]);rect(0,0,1280,720,(()=>{let g=c.createLinearGradient(0,0,930,0);g.addColorStop(0,'#050812f5');g.addColorStop(1,'transparent');return g})());txt(k+'　／　AI調査報告',66,160,27,G,600,'left');txt(h,64,235,55,W,680,'left');rect(66,290,480,2,G)
+if(m){for(let i=0;i<4;i++){let x=113+i*122;rect(x-46,324,92,116,'#101523cf');txt('冠婚葬祭'[i],x,358,39,G);txt(u<(tour?2:0)+2+i*.32?'…':m[i],x,410,34,m[i]=='×'?'#ff7153':W)}
+txt('○ 暫定成立　◇ 関連報告　× 不成立　？ 未確認',64,475,21,W,605,'left',true);if(v>.54){c.save();T(300,543);scale(1+.6*(1-ease((v-.54)*14)));rect(-235,-33,470,66,'#8e2017');txt(r,0,-2,36);c.restore()}}}
+else if(k=='地球'||k=='地図'){let R=k=='地球'?215+v*v*440:213;let y=k=='地球'?395+v*v*474:332;glow(640,y,R*1.4,'#49bdff');dot(640,y,R+3,'#8ee4ff');dot(640,y,R,grad(y-R,y+R,'#247b99','#051323'));c.save();c.clip();T(640,y);scale(R/92);for(let i=-1;i<=1;i++){c.save();T(i*360+55-180*v,0);path(land,'#baa268');path(land,G,.6);c.restore()}glow(32,60,160,'#020511');c.restore();if(k=='地図'){rect(0,0,1280,720,'#05091a87');txt(names[n],640,232,39,G);txt(h,640,343,74);rect(336,425,608,2,G)}}
+else if(k=='四儀'||k=='規'){for(let i=0;i<4;i++){let x=259+i*254;c.save();c.globalAlpha=k=='規'?1:ease((t-7-i*.83)*2);T(x,306);scale(1+.04*S(t+i));glow(0,0,217,'#9d4d21');c.rotate(pi/4);c.strokeStyle=G;c.strokeRect(-79,-79,158,158);c.rotate(-pi/4);txt('冠婚葬祭'[i],0,-4,99,G);txt(['成人・戴冠・叙位','婚姻の成立','本人の葬送','本人を祀る'][i],0,157,26);c.restore()}txt('同 一 人 物　 ×　 一 度 の 式 典',640,112,33,G)}
+else if(k=='犬'){glow(458,201,720,'#b96732');dog(t,n?.97+(t-cuts.find(x=>x.n==7&&x.k=='犬').t)*.011:.91+.04*u);txt('司会　赤柴・犬氏　　収録中も熟睡',640,124,30,G)}
+else if(k=='水引'){for(let i=-3;i<=3;i++){let y=i*9+15*S(t);path('M0 '+(305+y)+' Q480 '+(264+y)+' 640 316 C866 150 857 465 640 316 C426 135 420 461 640 316 Q740 282 1280 '+(305-y),i<0?'#c43930':i==0?G:W,5)}rect(0,232,1280,166,'#0b0a11eb');txt(h,640,312,66,G,1180)}
+else if(k=='結果'){txt('最 終 結 果',640,117,49,G);['参加AI企業|3社','完全制覇確認数|0件','最有力候補|曹沖・懿徳太子','持参金の暫定候補|礼金','消費電力|不明','消費冷却水|不明','経済的収益|なし','司会者の状態|熟睡'].forEach((l,i)=>{let [b,e]=l.split('|'),x=65+590*Math.floor(i/4),y=221+i%4*94;c.save();c.globalAlpha=ease((u-i*.28)*3);rect(x,y+39,554,1,G);txt(b,x,y,27,G,235,'left');txt(e,x+545,y,35,W,290,'right');c.restore()})}
+else if(k=='幕'){for(let i=0;i<7;i++)txt(credits[i],640,680+i*105-u*85,35,i==5?G:W);rect(0,0,1280,720,grad(0,720,B,'transparent','transparent','transparent',B))}
+else if(k=='完'){txt('※犬氏は本番組の制作に一切の労力を費やしておりません。',640,258,31);txt('『犬神楽』第一回放送　完',640,399,54,G)}
+else if(k=='止'){rect(0,0,1280,720,'black');txt(h,640,247,29,G);txt('「そろそろ諦める？」',640,355,66)}
+else{glow(640,322,550,k=='検品'?'#b92919':'#964522');if(k=='検品'){path('M500 232L472 103 572 172 640 76 708 172 808 103 780 232Z',G);txt('Google先生　／　ChatGPT 検品',640,485,29)}
+for(let i=0;i<18;i++){let w=(i*60+t*150)%1080;rect(640-w,301-w*.39,w*2,1,'#f8d89538');rect(640-w,301+w*.39,w*2,1,'#f8d89538')}c.save();T(640,331);scale(1+.65*(1-ease(u*3)));txt(h,0,0,81,G);c.restore()}
+c.restore()
+if(k!='止')for(let i=0;i<158;i++){c.globalAlpha=.35+.3*S(i+t);dot((i*397+t*(i%8+1))%1280,720-(i*213.71+t*(2+i%13))%720,1+i%3*.48,G)}c.globalAlpha=1
+if(!poster&&!['題','幕','完','止'].includes(k)){rect(0,0,1280,77,grad(0,77,'#000b','transparent'));txt('犬 神 楽　｜　'+names[n],43,39,26,G,420,'left');txt(loc||tour?'AIの報告に基づく暫定判定　／　イメージ映像':'議論の再構成　／　史実の独立検証は未完了',1233,39,22,W,720,'right',true)}
+if(!poster&&s&&k!='止'){s=s.replaceAll('そうちゅう','曹沖').replaceAll('そうそう','曹操').replace('いとくたいし','懿徳太子').replace('りじゅうじゅん','李重潤').replace('しん氏','甄氏').replace('はい氏','裴氏').replace('きとい','騎都尉').replace('けんりょう','乾陵').replace('おたまぐしりょう','御玉串料').replace('アールティーエー','RTA').replace('チャットジーピーティー','ChatGPT').replace('グーグル先生','Google先生').replace('クロードくん','Claudeくん').replace('エーアイ','AI');rect(0,578,1280,142,grad(578,686,'transparent','#000e'));let q=Array.from(s),j=Math.ceil(q.length/2);if(q.length>32){for(let l=0;l<6;l++)if('、。'.includes(q[j-l-1])){j-=l;break}txt(q.slice(0,j).join(''),640,618,35,W,1190,'center',true);txt(q.slice(j).join(''),640,667,35,W,1190,'center',true)}else txt(s,640,637,36,W,1190,'center',true)}
+if(!poster&&k!='完'&&k!='犬'&&running){let fade=1-cl(Math.min(u,d-u)*5);if(fade)rect(0,0,1280,720,'rgba(0,0,0,'+fade+')')}
+return a}
+let ac,bus,muted=false,running=false,pos=0,start=0,prev,beat=-1,timer,ss=window.speechSynthesis,ja,narr=true,started=false,raf
+function voices(){ja=ss?.getVoices().find(v=>v.localService&&/^ja/i.test(v.lang));voice.textContent=ja?(narr?'語り入':'語り切'):'字幕のみ'}
+voices();if(ss)ss.onvoiceschanged=voices
+function sound(){if(!ac)return;bus?.disconnect();bus=ac.createGain();bus.connect(ac.destination);bus.gain.value=muted?0:+vol.value;beat=-1}
+function tone(f,d,g,type='sine',end=f,delay=0,attack=.022){if(!ac)return;let o=ac.createOscillator(),e=ac.createGain(),t=ac.currentTime+delay;o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(end,t+d);e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(g,t+attack);e.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(e);e.connect(bus);o.start(t);o.stop(t+d+.01)}
+function speak(a){ss?.cancel();if(ja&&narr&&!muted&&a.s&&pos-a.t<.65&&running){let o=new SpeechSynthesisUtterance(a.s);o.voice=ja;o.lang='ja-JP';o.volume=+vol.value;o.rate=Math.max(1.02,a.s.length/(a.d*4.9));o.pitch=.85;ss.speak(o)}}
+function music(a){let {k,n,h}=a,b=Math.floor(pos*2);if(a!==prev){speak(a);if(['止','犬','幕','完'].includes(k))sound();else if(k!='地球'){tone(151,1.4,.46,'sine',33);tone(1174,2,.045);tone(1759,1,.022)}prev=a}
+if(b===beat)return;beat=b;if(k=='止'||k=='完')return
+if(k=='犬'||k=='幕'){if(b%6==0||pos-a.t<.08&&b%6<4){for(let i=0;i<28;i++){let f=88+9*S(i*.14)+5*S(i*3);tone(f,.16,.088*S(pi*i/28),'triangle',f*.87,i*.053);tone(f*2,.12,.034*S(pi*i/28),'sine',f*1.76,i*.053)}}return}
+let root=[73.42,58.27,87.31,65.41][Math.floor(b/8)%4],step=[1,1.5,2,3,2,1.5,2.25,1.5][b%8]
+if(b%4==0){for(let r of [1,1.5,2,3,4.003])tone(root*r,4,.061,'triangle',root*r*1.007,0,.53);tone(128,.88,.32,'sine',37)}
+if(b%2==0||n==6||k=='検品'){tone(step*root*2,1.55,.065,'triangle');tone(step*root*4,1.85,.023,'sine',step*root*4,.18);if(n==6||k=='検品')tone(192,.21,.19,'sine',44)}
+}
+function fmt(t){return Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')}
+function show(){bar.classList.remove('hide');clearTimeout(timer);if(running)timer=setTimeout(()=>bar.classList.add('hide'),2400)}
+function draw(){if(running)pos=Math.min(D,(performance.now()-start)/1000);let a=frame(pos,!started);seek.value=pos;clock.textContent=fmt(pos)+' / '+fmt(D);chap.selectedIndex=a.n;if(running){if(pos>=D)return pause();music(a);raf=requestAnimationFrame(draw)}}
+function pause(){running=false;cancelAnimationFrame(raf);ss?.cancel();sound();prev=null;play.textContent=pos>=D?'再放送':'再生';show()}
+function run(){if(running)return;started=true;go.hidden=true;try{ac??=new AudioContext();ac.resume();sound()}catch{}if(pos>=D)pos=0;running=true;start=performance.now()-pos*1000;play.textContent='一時停止';show();draw()}
+function jump(t){let r=running;pause();started=true;go.hidden=true;pos=+t;if(r&&pos<D)run();else draw()}
+go.onclick=run;play.onclick=()=>running?pause():run();reset.onclick=()=>{jump(0);run()};chap.onchange=()=>jump(chap.value);seek.oninput=()=>jump(seek.value)
+function volume(){if(bus)bus.gain.value=muted?0:+vol.value;mute.textContent=muted?'音を入れる':'消音';if(muted||!+vol.value)ss?.cancel()}
+vol.oninput=volume;mute.onclick=()=>{muted=!muted;volume()};voice.onclick=()=>{voices();if(ja){narr=!narr;voices();ss.cancel()}}
+full.onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else{await stage.requestFullscreen();try{await screen.orientation.lock('landscape')}catch{}}}catch{full.textContent='端末を横向きに'}};document.onfullscreenchange=()=>full.textContent=document.fullscreenElement?'解除':'全画面'
+stage.onpointerdown=show;stage.onpointermove=show;document.onvisibilitychange=()=>{if(document.hidden&&running)pause()};document.onkeydown=e=>{if(e.code=='Space'&&e.target==document.body){e.preventDefault();play.click()}};draw()
+</script></html>
